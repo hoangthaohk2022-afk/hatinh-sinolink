@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HA TINH SINO-LINK – Nền tảng kết nối giao thương và dịch vụ Việt – Trung</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans SC for crisp Vietnamese & Chinese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+          },
+          colors: {
+            sinoNavy: '#0F294A',
+            sinoNavyLight: '#1B3D6B',
+            sinoRed: '#C82333',
+            sinoRedDark: '#A31926',
+            sinoGold: '#D97706',
+            sinoBg: '#F4F6F9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for horizontal category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth card hover & subtle glass effects */
+    .listing-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .listing-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 41, 74, 0.14);
+    }
+  </style>
+</head>
+<body class="bg-sinoBg text-slate-800 antialiased selection:bg-sinoRed selection:text-white">
+
+  <!-- TOP UTILITY BAR -->
+  <div class="bg-[#091A30] text-slate-300 text-xs py-1.5 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i18n="top_status">Hệ thống kết nối trực tuyến Hà Tĩnh – Trung Quốc</span>
+        </span>
+        <span class="hidden md:inline text-slate-500">|</span>
+        <span class="hidden md:inline text-slate-400">KKT Vũng Áng • Cửa khẩu Cầu Treo • TP. Hà Tĩnh</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-slate-400">Hotline / WeChat / Zalo: <strong class="text-white">0912.888.668</strong></span>
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-lg bg-white/10 p-0.5 border border-white/15" role="group">
+          <button id="lang-vi" onclick="setLanguage('vi')" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sinoRed text-white transition">
+            🇻🇳 Tiếng Việt
+          </button>
+          <button id="lang-zh" onclick="setLanguage('zh')" class="px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
+            🇨🇳 中文
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN UNIFIED HEADER -->
+  <header class="sticky top-0 z-40 bg-sinoNavy text-white shadow-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Brand Logo -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sinoRed to-amber-600 flex items-center justify-center shadow-md border border-white/20 group-hover:scale-105 transition">
+            <i data-lucide="link-2" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-xl tracking-tight text-white">HA TINH SINO-LINK</span>
+              <span class="hidden lg:inline-block text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                One-Stop Platform
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-300 line-clamp-1" data-i18n="brand_subtitle">
+              Nền tảng kết nối giao thương và dịch vụ Việt – Trung
+            </p>
+          </div>
+        </a>
+
+        <!-- Desktop Quick Subsystem Switcher -->
+        <nav class="hidden md:flex items-center bg-white/10 p-1 rounded-xl border border-white/10">
+          <button onclick="selectSubsystem('ALL')" id="nav-tab-ALL" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-white text-sinoNavy shadow-sm">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span data-i18n="nav_all">Tất cả tin đăng</span>
+          </button>
+          <button onclick="selectSubsystem('TRADE')" id="nav-tab-TRADE" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-slate-200 hover:text-white">
+            <i data-lucide="briefcase" class="w-4 h-4 text-amber-400"></i>
+            <span data-i18n="nav_trade">1. Sàn Giao Thương</span>
+          </button>
+          <button onclick="selectSubsystem('SERVICE')" id="nav-tab-SERVICE" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-slate-200 hover:text-white">
+            <i data-lucide="users" class="w-4 h-4 text-rose-400"></i>
+            <span data-i18n="nav_service">2. Kết Nối Dịch Vụ</span>
+          </button>
+        </nav>
+
+        <!-- Primary Action CTA -->
+        <div class="flex items-center gap-2">
+          <button onclick="openPostModal()" class="inline-flex items-center gap-2 bg-sinoRed hover:bg-sinoRedDark active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md shadow-sinoRed/30 transition cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            <span data-i18n="btn_post">Đăng tin / Hồ sơ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Subsystem Bar (Always visible on mobile for 1-tap switching) -->
+    <div class="md:hidden bg-[#0B203B] px-3 py-2 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button onclick="selectSubsystem('ALL')" id="mob-tab-ALL" class="mob-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sinoNavy text-center">
+        <span data-i18n="nav_all_short">Tất cả</span>
+      </button>
+      <button onclick="selectSubsystem('TRADE')" id="mob-tab-TRADE" class="mob-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-white/5 text-center">
+        <span data-i18n="nav_trade">1. Sàn Giao Thương</span>
+      </button>
+      <button onclick="selectSubsystem('SERVICE')" id="mob-tab-SERVICE" class="mob-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-white/5 text-center">
+        <span data-i18n="nav_service">2. Kết Nối Dịch Vụ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO & UNIFIED ARCHITECTURE OVERVIEW -->
+  <section class="bg-gradient-to-b from-sinoNavy via-[#13335C] to-sinoBg pt-6 pb-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- Hero Title & Search -->
+      <div class="text-center max-w-3xl mx-auto mb-7">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span data-i18n="hero_badge">Hệ sinh thái hợp nhất 2 trong 1 • Hà Tĩnh – Trung Quốc</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight mb-2.5" data-i18n="hero_title">
+          Kết Nối Giao Thương & Dịch Vụ Việt – Trung Tại Hà Tĩnh
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200/90 mb-5" data-i18n="hero_desc">
+          Một nền tảng duy nhất tích hợp Sàn giao dịch hàng hóa B2B và Mạng lưới kết nối phiên dịch, biên dịch, logistics, kho bãi chuyên sâu.
+        </p>
+
+        <!-- Search Box -->
+        <div class="bg-white p-1.5 sm:p-2 rounded-2xl shadow-xl border border-slate-200/80 flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1 flex items-center">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3 shrink-0"></i>
+            <input
+              id="search-input"
+              type="text"
+              oninput="renderListings()"
+              placeholder="Tìm phiên dịch Vũng Áng, kho bãi, nông sản, đối tác Trung Quốc..."
+              class="w-full px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="location-filter" onchange="renderListings()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none cursor-pointer">
+              <option value="ALL">📍 Tất cả khu vực</option>
+              <option value="KKT Vũng Áng">KKT Vũng Áng / Kỳ Anh</option>
+              <option value="TP. Hà Tĩnh">TP. Hà Tĩnh</option>
+              <option value="Cửa khẩu Cầu Treo">Cửa khẩu Cầu Treo</option>
+              <option value="Hương Khê / Can Lộc">Hương Khê / Can Lộc</option>
+              <option value="Việt Nam – Trung Quốc">Xuyên biên giới VN – TQ</option>
+            </select>
+            <button onclick="renderListings()" class="bg-sinoNavy hover:bg-sinoNavyLight text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition shrink-0">
+              <span data-i18n="btn_search">Tìm kiếm</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UNIFIED TWO-PILLAR MATRIX CARD (Mirrors the exact 2-column platform structure) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <!-- PILLAR 1: SÀN GIAO THƯƠNG -->
+        <div id="card-pillar-trade" class="bg-white rounded-2xl shadow-md border-2 border-transparent hover:border-sinoNavy/30 p-4 sm:p-5 transition">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-sinoNavy flex items-center justify-center font-extrabold border border-blue-100">
+                1
+              </div>
+              <div>
+                <h2 class="font-extrabold text-base sm:text-lg text-sinoNavy flex items-center gap-2">
+                  <span data-i18n="pillar1_title">SÀN GIAO THƯƠNG</span>
+                  <span class="text-xs font-medium text-slate-400">商贸交易平台</span>
+                </h2>
+                <p class="text-xs text-slate-500" data-i18n="pillar1_sub">Xúc tiến xuất nhập khẩu, nguồn hàng, đối tác & hạ tầng</p>
+              </div>
+            </div>
+            <button onclick="selectSubsystem('TRADE')" class="text-xs font-bold text-sinoNavy hover:text-sinoRed bg-slate-100 hover:bg-red-50 px-3 py-1.5 rounded-lg transition shrink-0">
+              <span data-i18n="view_all">Xem tất cả</span> →
+            </button>
+          </div>
+
+          <!-- 6 Trade Categories Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="trade-category-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- PILLAR 2: KẾT NỐI DỊCH VỤ -->
+        <div id="card-pillar-service" class="bg-white rounded-2xl shadow-md border-2 border-transparent hover:border-sinoRed/30 p-4 sm:p-5 transition">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-sinoRed flex items-center justify-center font-extrabold border border-rose-100">
+                2
+              </div>
+              <div>
+                <h2 class="font-extrabold text-base sm:text-lg text-sinoRed flex items-center gap-2">
+                  <span data-i18n="pillar2_title">KẾT NỐI DỊCH VỤ</span>
+                  <span class="text-xs font-medium text-slate-400">综合服务对接</span>
+                </h2>
+                <p class="text-xs text-slate-500" data-i18n="pillar2_sub">Kết nối 2 chiều: Bên cần thuê & Người cung cấp dịch vụ</p>
+              </div>
+            </div>
+            <button onclick="selectSubsystem('SERVICE')" class="text-xs font-bold text-sinoRed hover:bg-sinoRed hover:text-white bg-rose-50 px-3 py-1.5 rounded-lg transition shrink-0">
+              <span data-i18n="view_all">Xem tất cả</span> →
+            </button>
+          </div>
+
+          <!-- 6 Service Categories Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="service-category-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW SERVICE MATCHING WORKS (3-STEP VISUAL WORKFLOW) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-50 via-amber-50/40 to-rose-50/40 px-4 sm:px-6 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="git-merge" class="w-4 h-4"></i>
+          </span>
+          <h3 class="font-bold text-sm sm:text-base text-sinoNavy" data-i18n="workflow_title">
+            Cơ chế hoạt động của Kết Nối Dịch Vụ trên Ha Tinh Sino-Link
+          </h3>
+        </div>
+        <button onclick="toggleWorkflow()" id="workflow-toggle-btn" class="text-xs font-semibold text-slate-500 hover:text-sinoNavy flex items-center gap-1">
+          <span id="workflow-toggle-text">Thu gọn</span>
+          <i data-lucide="chevron-up" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="workflow-body" class="p-4 sm:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
+          <!-- Step 1 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sinoNavy bg-blue-100/80 px-2.5 py-1 rounded-md">
+                  Bước 1 • Bên cần thuê
+                </span>
+                <i data-lucide="building-2" class="w-5 h-5 text-sinoNavy"></i>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="step1_title">Doanh nghiệp / Cá nhân đăng nhu cầu</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="step1_desc">
+                Ví dụ: Nhà máy tại KKT Vũng Áng cần thuê phiên dịch tiếng Trung kỹ thuật trong 5 ngày, hoặc đoàn khách cần thuê xe + hướng dẫn viên.
+              </p>
+            </div>
+            <button onclick="openPostModal('SERVICE', 'Cần thuê phiên dịch')" class="mt-3 w-full text-left text-xs font-bold text-sinoNavy hover:text-sinoRed flex items-center justify-between pt-2.5 border-t border-slate-200/70">
+              <span>+ Đăng nhu cầu cần thuê</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sinoRed bg-rose-100/80 px-2.5 py-1 rounded-md">
+                  Bước 2 • Người cung cấp
+                </span>
+                <i data-lucide="user-check" class="w-5 h-5 text-sinoRed"></i>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="step2_title">Nhân sự / Đơn vị đăng hồ sơ nhận việc</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="step2_desc">
+                Ví dụ: Phiên dịch viên HSK 5–6, biên dịch viên chuyên ngành, hướng dẫn viên hoặc chủ xe đăng sẵn năng lực & lịch trống trên cùng hệ thống.
+              </p>
+            </div>
+            <button onclick="openPostModal('SERVICE', 'Người nhận phiên dịch')" class="mt-3 w-full text-left text-xs font-bold text-sinoRed hover:text-sinoNavy flex items-center justify-between pt-2.5 border-t border-slate-200/70">
+              <span>+ Đăng hồ sơ nhận việc</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-gradient-to-br from-sinoNavy to-[#1A3F6E] text-white rounded-xl p-4 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300 bg-white/15 px-2.5 py-1 rounded-md">
+                  Bước 3 • Sino-Link Ghép Nối
+                </span>
+                <i data-lucide="handshake" class="w-5 h-5 text-amber-300"></i>
+              </div>
+              <h4 class="font-bold text-sm text-white mb-1" data-i18n="step3_title">Sino-Link tiếp nhận, lọc & kết nối hai bên</h4>
+              <p class="text-xs text-slate-200 leading-relaxed" data-i18n="step3_desc">
+                Hệ thống đối chiếu nhu cầu và hồ sơ phù hợp nhất tại Hà Tĩnh, hỗ trợ xác thực thông tin và kết nối trực tiếp hai bên nhanh chóng, minh bạch.
+              </p>
+            </div>
+            <button onclick="openQuickMatchBrokerModal()" class="mt-3 w-full text-center text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 py-2 px-3 rounded-lg transition shadow">
+              Gửi yêu cầu Sino-Link tìm giúp ngay
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN UNIFIED FEED & FILTER BAR -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <!-- Filter Controls Bar -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 mb-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <!-- Active View Title & Counter -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 id="feed-heading" class="text-lg sm:text-xl font-extrabold text-sinoNavy">
+            Tất cả tin Giao Thương & Dịch Vụ
+          </h2>
+          <span id="listing-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+            0 tin
+          </span>
+          <button id="clear-filter-btn" onclick="resetAllFilters()" class="hidden text-xs font-semibold text-sinoRed hover:underline inline-flex items-center gap-1">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Xóa bộ lọc
+          </button>
+        </div>
+
+        <!-- Role / Side Quick Filter -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-medium text-slate-400 mr-1 shrink-0">Vai trò:</span>
+          <button onclick="setRoleFilter('ALL')" id="role-ALL" class="role-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-sinoNavy text-white shrink-0">
+            Tất cả
+          </button>
+          <button onclick="setRoleFilter('DEMAND')" id="role-DEMAND" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">
+            Cần thuê / Chào mua
+          </button>
+          <button onclick="setRoleFilter('SUPPLY')" id="role-SUPPLY" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">
+            Nhận việc / Chào bán
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Category Filter Pills -->
+      <div id="active-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- Listings Grid -->
+    <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Cards injected here via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-bold text-base text-slate-800 mb-1">Không tìm thấy tin phù hợp</h3>
+      <p class="text-sm text-slate-500 mb-4">Thử thay đổi từ khóa, khu vực hoặc đăng nhu cầu của bạn để Sino-Link hỗ trợ kết nối.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Xem tất cả tin
+        </button>
+        <button onclick="openPostModal()" class="px-4 py-2 rounded-xl bg-sinoRed text-white text-sm font-semibold hover:bg-sinoRedDark">
+          + Đăng tin ngay
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-sinoNavy text-slate-300 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/10">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-sinoRed flex items-center justify-center text-white">
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <span class="font-extrabold text-lg text-white">HA TINH SINO-LINK</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            Nền tảng kết nối giao thương và dịch vụ Việt – Trung hợp nhất tại Hà Tĩnh. Cầu nối tin cậy giữa doanh nghiệp, nhà đầu tư, thương nhân và đội ngũ nhân sự song ngữ Trung – Việt.
+          </p>
+          <p class="text-xs text-amber-300/90 font-medium">河静中越商贸与服务一站式对接平台</p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-white uppercase tracking-wider mb-3">1. Sàn Giao Thương</h4>
+          <ul class="space-y-1.5 text-xs text-slate-400">
+            <li><button onclick="filterByCategory('TRADE', 'Chào mua')" class="hover:text-white">• Chào mua (求购信息)</button></li>
+            <li><button onclick="filterByCategory('TRADE', 'Chào bán')" class="hover:text-white">• Chào bán (供应信息)</button></li>
+            <li><button onclick="filterByCategory('TRADE', 'Tìm nguồn hàng')" class="hover:text-white">• Tìm nguồn hàng (寻找货源)</button></li>
+            <li><button onclick="filterByCategory('TRADE', 'Tìm đối tác')" class="hover:text-white">• Tìm đối tác (寻找合作伙伴)</button></li>
+            <li><button onclick="filterByCategory('TRADE', 'Vận chuyển – Logistics')" class="hover:text-white">• Vận chuyển – Logistics (跨境物流)</button></li>
+            <li><button onclick="filterByCategory('TRADE', 'Thuê – cho thuê kho bãi, máy móc')" class="hover:text-white">• Thuê – cho thuê kho bãi, máy móc (厂房仓库设备租赁)</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-white uppercase tracking-wider mb-3">2. Kết Nối Dịch Vụ</h4>
+          <ul class="space-y-1.5 text-xs text-slate-400">
+            <li><button onclick="filterByCategory('SERVICE', 'Cần thuê phiên dịch')" class="hover:text-white">• Cần thuê phiên dịch (招聘口译)</button></li>
+            <li><button onclick="filterByCategory('SERVICE', 'Người nhận phiên dịch')" class="hover:text-white">• Người nhận phiên dịch (口译人才库)</button></li>
+            <li><button onclick="filterByCategory('SERVICE', 'Cần biên dịch')" class="hover:text-white">• Cần biên dịch (招聘笔译)</button></li>
+            <li><button onclick="filterByCategory('SERVICE', 'Người nhận biên dịch')" class="hover:text-white">• Người nhận biên dịch (笔译人才库)</button></li>
+            <li><button onclick="filterByCategory('SERVICE', 'Hướng dẫn đoàn')" class="hover:text-white">• Hướng dẫn đoàn (商务考察地接)</button></li>
+            <li><button onclick="filterByCategory('SERVICE', 'Thuê xe, tìm chỗ ở')" class="hover:text-white">• Thuê xe, tìm chỗ ở (租车与住宿)</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <p>© 2026 HA TINH SINO-LINK. Tất cả các quyền được bảo lưu.</p>
+        <p>Văn phòng điều phối: Khu Kinh Tế Vũng Áng & TP. Hà Tĩnh, Tỉnh Hà Tĩnh</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: UNIFIED POSTING FORM (SÀN GIAO THƯƠNG & KẾT NỐI DỊCH VỤ)     -->
+  <!-- ===================================================================== -->
+  <div id="post-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-sinoNavy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg">Đăng Tin / Hồ Sơ Trên Ha Tinh Sino-Link</h3>
+          <p class="text-xs text-slate-300">Tất cả nhu cầu giao thương & dịch vụ đều hiển thị trên cùng một hệ thống</p>
+        </div>
+        <button onclick="closePostModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="post-form" onsubmit="handlePostSubmit(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- Step A: Select Subsystem -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            1. Chọn phân hệ đăng tin *
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="subsystem" value="TRADE" checked onchange="updatePostCategoryOptions()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-sinoNavy peer-checked:bg-blue-50/70 transition text-center">
+                <div class="font-extrabold text-xs sm:text-sm text-sinoNavy">1. SÀN GIAO THƯƠNG</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Mua bán, nguồn hàng, kho bãi</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="subsystem" value="SERVICE" onchange="updatePostCategoryOptions()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-sinoRed peer-checked:bg-rose-50/70 transition text-center">
+                <div class="font-extrabold text-xs sm:text-sm text-sinoRed">2. KẾT NỐI DỊCH VỤ</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Cần thuê hoặc nhận phiên/biên dịch...</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step B: Select Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. Danh mục chi tiết *</label>
+            <select id="post-category" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-sinoNavy bg-white">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. Khu vực tại Hà Tĩnh *</label>
+            <select id="post-location" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-sinoNavy bg-white">
+              <option value="KKT Vũng Áng">KKT Vũng Áng / Kỳ Anh</option>
+              <option value="TP. Hà Tĩnh">TP. Hà Tĩnh</option>
+              <option value="Cửa khẩu Cầu Treo">Cửa khẩu Cầu Treo</option>
+              <option value="Hương Khê / Can Lộc">Hương Khê / Can Lộc</option>
+              <option value="Việt Nam – Trung Quốc">Xuyên biên giới VN – TQ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step C: Title -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">4. Tiêu đề tin đăng / Hồ sơ (Việt – Trung) *</label>
+          <input id="post-title" type="text" required placeholder="VD: Cần thuê 02 phiên dịch tiếng Trung hiện trường tại Vũng Áng" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+        </div>
+
+        <!-- Step D: Description -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">5. Mô tả chi tiết yêu cầu hoặc năng lực *</label>
+          <textarea id="post-desc" rows="3" required placeholder="Nêu rõ quy cách hàng hóa, thời gian làm việc, trình độ HSK, kinh nghiệm chuyên ngành hoặc điều kiện hợp tác..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy"></textarea>
+        </div>
+
+        <!-- Step E: Budget & Contact -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6. Ngân sách / Mức giá / Quy mô</label>
+            <input id="post-price" type="text" placeholder="VD: 1.200.000đ/ngày hoặc Thỏa thuận" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">7. Tên đơn vị / Cá nhân đăng *</label>
+            <input id="post-author" type="text" required placeholder="VD: Công ty TNHH Thương Mại Việt Hoa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">8. Thông tin liên hệ (SĐT / Zalo / WeChat) *</label>
+          <input id="post-contact" type="text" required placeholder="VD: SĐT/Zalo: 0988.xxx.xxx | WeChat: sinolink_ht" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            Hủy bỏ
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sinoRed hover:bg-sinoRedDark text-white text-sm font-bold shadow-md transition">
+            Đăng lên Sino-Link ngay
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SINO-LINK CONNECTION / MATCHING DIALOG                       -->
+  <!-- ===================================================================== -->
+  <div id="connect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div id="connect-modal-header" class="bg-sinoNavy text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="handshake" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base" id="connect-modal-title">Kết Nối Qua Ha Tinh Sino-Link</h3>
+            <p class="text-xs text-slate-300" id="connect-modal-sub">Xác nhận thông tin và ghép nối trực tiếp hai bên</p>
+          </div>
+        </div>
+        <button onclick="closeConnectModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Target Listing Summary -->
+        <div id="connect-target-box" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Direct Contact & Sino-Link Matching Form -->
+        <form id="connect-form" onsubmit="handleConnectSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên / Tên doanh nghiệp của bạn *</label>
+            <input id="conn-name" type="text" required placeholder="VD: Nguyễn Văn A / Công ty XNK Hà Tĩnh" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại / Zalo / WeChat của bạn *</label>
+            <input id="conn-phone" type="text" required placeholder="VD: 0912.xxx.xxx / WeChat ID" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Lời nhắn đề xuất hợp tác / ghép nối</label>
+            <textarea id="conn-note" rows="2" placeholder="VD: Tôi muốn nhận việc phiên dịch này / Tôi có nguồn hàng phù hợp..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sinoNavy"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sinoRed hover:bg-sinoRedDark text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Gửi yêu cầu kết nối & Hiển thị liên hệ trực tiếp</span>
+          </button>
+        </form>
+
+        <!-- Revealed Contact Result (Shown after submission) -->
+        <div id="connect-success-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+          <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+            <span>Sino-Link đã ghi nhận yêu cầu ghép nối!</span>
+          </div>
+          <p class="text-xs text-emerald-700 leading-relaxed">
+            Bộ phận điều phối <strong>Ha Tinh Sino-Link</strong> đã chuyển thông tin của bạn tới đối tác. Bạn cũng có thể liên hệ trực tiếp qua thông tin dưới đây:
+          </p>
+          <div class="bg-white rounded-lg p-2.5 border border-emerald-200 flex items-center justify-between gap-2">
+            <span id="revealed-contact-text" class="text-xs font-bold text-slate-800"></span>
+            <button type="button" onclick="copyContactText()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+              Sao chép
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-sinoNavy text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 text-sm font-medium">
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">Thao tác thành công!</span>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. PLATFORM TAXONOMY (STRICTLY FOLLOWING THE UNIFIED 2-PILLAR STRUCTURE)
+    // =========================================================================
+    const SUBSYSTEMS = {
+      TRADE: {
+        id: 'TRADE',
+        nameVi: '1. Sàn Giao Thương',
+        nameZh: '1. 商贸交易平台',
+        badgeClass: 'bg-blue-50 text-sinoNavy border-blue-200',
+        categories: [
+          { vi: 'Chào mua', zh: '求购信息', icon: 'shopping-cart', role: 'DEMAND' },
+          { vi: 'Chào bán', zh: '供应信息', icon: 'tag', role: 'SUPPLY' },
+          { vi: 'Tìm nguồn hàng', zh: '寻找货源', icon: 'package-search', role: 'DEMAND' },
+          { vi: 'Tìm đối tác', zh: '寻找合作伙伴', icon: 'handshake', role: 'DEMAND' },
+          { vi: 'Vận chuyển – Logistics', zh: '跨境物流运输', icon: 'truck', role: 'SUPPLY' },
+          { vi: 'Thuê – cho thuê kho bãi, máy móc', zh: '仓库厂房设备租赁', icon: 'warehouse', role: 'SUPPLY' }
+        ]
+      },
+      SERVICE: {
+        id: 'SERVICE',
+        nameVi: '2. Kết Nối Dịch Vụ',
+        nameZh: '2. 综合服务对接',
+        badgeClass: 'bg-rose-50 text-sinoRed border-rose-200',
+        categories: [
+          { vi: 'Cần thuê phiên dịch', zh: '招聘口译员', icon: 'mic', role: 'DEMAND' },
+          { vi: 'Người nhận phiên dịch', zh: '口译人才自荐', icon: 'user-check', role: 'SUPPLY' },
+          { vi: 'Cần biên dịch', zh: '招聘笔译员', icon: 'file-text', role: 'DEMAND' },
+          { vi: 'Người nhận biên dịch', zh: '笔译人才自荐', icon: 'pen-tool', role: 'SUPPLY' },
+          { vi: 'Hướng dẫn đoàn', zh: '商务考察陪同', icon: 'compass', role: 'SUPPLY' },
+          { vi: 'Thuê xe, tìm chỗ ở', zh: '租车与住宿服务', icon: 'car', role: 'SUPPLY' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. REALISTIC PRE-POPULATED DATA (HA TINH – VIETNAM – CHINA CONTEXT)
+    // =========================================================================
+    let listings = [
+      {
+        id: 'SL-101',
+        subsystem: 'SERVICE',
+        category: 'Cần thuê phiên dịch',
+        role: 'DEMAND',
+        title: 'Cần thuê 02 phiên dịch tiếng Trung kỹ thuật lắp đặt dây chuyền tại KKT Vũng Áng',
+        titleZh: '永安经济区急聘2名生产线安装技术中文口译员',
+        desc: 'Nhà máy phụ trợ ngành thép tại KKT Vũng Áng cần thuê 02 phiên dịch viên tiếng Trung (nghe nói thành thạo từ vựng cơ khí/điện công nghiệp) hỗ trợ chuyên gia Trung Quốc lắp đặt máy trong 15 ngày. Có xe đưa đón từ TP. Hà Tĩnh.',
+        location: 'KKT Vũng Áng',
+        price: '1.300.000 VNĐ / ngày (Bao ăn trưa)',
+        author: 'Công ty TNHH Cơ Khí Chính Xác Việt Trung',
+        contact: 'Zalo/SĐT: 0914.552.890 | WeChat: vungang_mech',
+        time: '25 phút trước',
+        verified: true
+      },
+      {
+        id: 'SL-102',
+        subsystem: 'SERVICE',
+        category: 'Người nhận phiên dịch',
+        role: 'SUPPLY',
+        title: 'Phiên dịch viên tiếng Trung HSK 6 – 5 năm kinh nghiệm tại Vũng Áng & Cầu Treo',
+        titleZh: 'HSK6级中文口译员 – 5年永安经济区及吊桥口岸陪同经验',
+        desc: 'Tốt nghiệp ĐH Ngoại ngữ, từng làm phiên dịch hiện trường và đàm phán thương mại cho các nhà thầu lớn tại Kỳ Anh, Vũng Áng. Nhận dịch cabin, dịch tháp tùng đoàn khảo sát nhà máy và làm thủ tục đầu tư.',
+        location: 'KKT Vũng Áng',
+        price: '1.100.000 – 1.500.000 VNĐ / ngày',
+        author: 'Trần Minh Quân (Phiên dịch viên tự do)',
+        contact: 'SĐT/Zalo: 0978.331.402 | WeChat: quan_interpreter',
+        time: '1 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-103',
+        subsystem: 'TRADE',
+        category: 'Chào bán',
+        role: 'SUPPLY',
+        title: 'Chào bán 200 tấn Bưởi Phúc Trạch & Cam Khe Mây đạt chuẩn xuất khẩu chính ngạch',
+        titleZh: '供应200吨河静福泽柚子及溪云橙（符合正贸出口标准）',
+        desc: 'Hợp tác xã nông nghiệp tại Hương Khê, Hà Tĩnh cung cấp số lượng lớn bưởi Phúc Trạch, cam bù đạt chuẩn VietGAP, có mã số vùng trồng phục vụ xuất khẩu sang thị trường Quảng Tây, Vân Nam (Trung Quốc).',
+        location: 'Hương Khê / Can Lộc',
+        price: '28.000 – 35.000 VNĐ / kg (Giá tại vườn/kho)',
+        author: 'HTX Nông Sản Sạch Hương Khê',
+        contact: 'SĐT/Zalo: 0945.778.112 | WeChat: hatinh_agri',
+        time: '2 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-104',
+        subsystem: 'TRADE',
+        category: 'Thuê – cho thuê kho bãi, máy móc',
+        role: 'SUPPLY',
+        title: 'Cho thuê 5.000m² kho bãi ngoại quan & xe nâng hàng gần Cảng Quốc tế Vũng Áng',
+        titleZh: '永安国际港附近5000平米保税仓库及叉车出租',
+        desc: 'Kho nền bê tông chịu lực cao, hệ thống PCCC đạt chuẩn, cách Cảng Vũng Áng 3km, thuận tiện tập kết hàng rời, thiết bị siêu trường siêu trọng và hàng quá cảnh Lào – Trung Quốc. Cho thuê kèm xe nâng 5–10 tấn.',
+        location: 'KKT Vũng Áng',
+        price: '55.000 VNĐ / m² / tháng',
+        author: 'Công ty Logistics & Kho Vận Biển Đông',
+        contact: 'SĐT/Zalo: 0903.619.225 | WeChat: vungang_warehouse',
+        time: '3 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-105',
+        subsystem: 'SERVICE',
+        category: 'Cần biên dịch',
+        role: 'DEMAND',
+        title: 'Cần biên dịch bộ hồ sơ thầu & hợp đồng chuyển giao công nghệ Việt – Trung (45 trang)',
+        titleZh: '急需越中双语招投标文件及技术转让合同笔译（45页）',
+        desc: 'Cần đơn vị hoặc cá nhân biên dịch chuẩn xác thuật ngữ pháp lý và xây dựng công nghiệp từ tiếng Trung sang tiếng Việt trong vòng 4 ngày. Yêu cầu bảo mật thông tin tuyệt đối.',
+        location: 'TP. Hà Tĩnh',
+        price: '160.000 VNĐ / trang (300 chữ)',
+        author: 'Ban Quản Lý Dự Án KCN Hà Tĩnh',
+        contact: 'SĐT/Zalo: 0912.408.779 | WeChat: ht_project_vn',
+        time: '4 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-106',
+        subsystem: 'TRADE',
+        category: 'Vận chuyển – Logistics',
+        role: 'SUPPLY',
+        title: 'Dịch vụ vận tải container & khai báo hải quan tuyến Bằng Tường – Cầu Treo – Vũng Áng',
+        titleZh: '凭祥 – 吊桥口岸 – 永安港集装箱跨境运输及报关服务',
+        desc: 'Chuyên vận chuyển nguyên container (FCL) và hàng ghép (LCL) máy móc, vật liệu xây dựng từ Trung Quốc về Hà Tĩnh qua cửa khẩu Hữu Nghị hoặc Cầu Treo. Hỗ trợ thông quan trọn gói hai đầu.',
+        location: 'Cửa khẩu Cầu Treo',
+        price: 'Báo giá theo tuyến & tải trọng',
+        author: 'Vận Tải Xuyên Biên Giới Sino-Viet Express',
+        contact: 'SĐT/Zalo: 0982.990.114 | WeChat: sinoviet_log',
+        time: '5 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-107',
+        subsystem: 'SERVICE',
+        category: 'Hướng dẫn đoàn',
+        role: 'SUPPLY',
+        title: 'Nhận dẫn đoàn doanh nghiệp Trung Quốc khảo sát đầu tư & KCN tại Hà Tĩnh – Nghệ An',
+        titleZh: '承接中国企业代表团赴河静、义安省投资考察地接服务',
+        desc: 'Hỗ trợ lên lịch trình làm việc với các KCN (Vũng Áng, VSIP, Gia Lách), đặt phòng khách sạn, nhà hàng tiếp khách và phiên dịch tháp tùng suốt tuyến cho đoàn từ 4 đến 25 người.',
+        location: 'TP. Hà Tĩnh',
+        price: '1.500.000 VNĐ / ngày (Trọn gói điều phối)',
+        author: 'Lê Thị Thu Hà – Chuyên viên Xúc tiến & Dẫn đoàn',
+        contact: 'SĐT/Zalo: 0936.224.818 | WeChat: thuha_bizguide',
+        time: '6 giờ trước',
+        verified: true
+      },
+      {
+        id: 'SL-108',
+        subsystem: 'TRADE',
+        category: 'Tìm nguồn hàng',
+        role: 'DEMAND',
+        title: 'Doanh nghiệp Trung Quốc tìm nguồn cung dăm gỗ keo, viên nén sinh khối tại Hà Tĩnh',
+        titleZh: '中国采购商在河静寻找木片及生物质颗粒长期货源',
+        desc: 'Công ty năng lượng sinh khối tại Quảng Đông cần ký hợp đồng bao tiêu 5.000 – 10.000 tấn dăm gỗ keo/viên nén mùn cưa mỗi tháng, giao hàng FOB tại Cảng Vũng Áng hoặc Cảng Xuân Hải.',
+        location: 'Việt Nam – Trung Quốc',
+        price: 'Thanh toán L/C hoặc T/T theo lô hàng',
+        author: 'Guangdong Green Energy Trading Co., Ltd',
+        contact: 'WeChat: gd_biomass2026 | Zalo đại diện: 0918.702.331',
+        time: '1 ngày trước',
+        verified: true
+      },
+      {
+        id: 'SL-109',
+        subsystem: 'SERVICE',
+        category: 'Thuê xe, tìm chỗ ở',
+        role: 'SUPPLY',
+        title: 'Cho thuê xe 7–16 chỗ đời mới & căn hộ chuyên gia Trung Quốc tại Kỳ Anh – Vũng Áng',
+        titleZh: '奇英 – 永安经济区新款7-16座商务车及中方专家公寓出租',
+        desc: 'Cung cấp xe Sedona, Carnival, Transit có tài xế thông thạo đường KKT Vũng Áng – Sân bay Vinh – Cửa khẩu Cầu Treo. Đồng thời có 12 căn hộ đầy đủ nội thất, dọn phòng cho chuyên gia thuê dài hạn.',
+        location: 'KKT Vũng Áng',
+        price: 'Xe từ 1.2tr/ngày • Căn hộ từ 7tr/tháng',
+        author: 'Hệ Thống Lưu Trú & Vận Tải Kỳ Anh',
+        contact: 'SĐT/Zalo: 0949.115.668 | WeChat: kyanh_staycar',
+        time: '1 ngày trước',
+        verified: true
+      },
+      {
+        id: 'SL-110',
+        subsystem: 'TRADE',
+        category: 'Chào mua',
+        role: 'DEMAND',
+        title: 'Cần mua dây chuyền đóng gói thủy hải sản tự động & kho lạnh bảo quản 200 tấn',
+        titleZh: '求购全自动水产品包装流水线及200吨冷库制冷设备',
+        desc: 'Xưởng chế biến hải sản tại Thạch Hà – Hà Tĩnh cần nhập khẩu trực tiếp từ nhà sản xuất Trung Quốc dây chuyền đóng gói hút chân không và hệ thống máy nén kho lạnh công nghiệp.',
+        location: 'TP. Hà Tĩnh',
+        price: 'Ngân sách 1,2 – 1,8 tỷ VNĐ',
+        author: 'Công ty Chế Biến Thủy Sản Cửa Sót',
+        contact: 'SĐT/Zalo: 0915.882.004 | WeChat: cuasot_seafood',
+        time: '1 ngày trước',
+        verified: false
+      },
+      {
+        id: 'SL-111',
+        subsystem: 'SERVICE',
+        category: 'Người nhận biên dịch',
+        role: 'SUPPLY',
+        title: 'Nhận biên dịch tài liệu kỹ thuật, bản vẽ CAD, hợp đồng thương mại Trung – Việt',
+        titleZh: '承接工程技术资料、CAD图纸及中越商贸合同专业笔译',
+        desc: 'Nhóm biên dịch viên chuyên ngành kỹ thuật luyện kim, cảng biển và xuất nhập khẩu tại Hà Tĩnh. Giao bài đúng tiến độ, giữ nguyên định dạng Word/Excel/AutoCAD.',
+        location: 'TP. Hà Tĩnh',
+        price: '120.000 – 150.000 VNĐ / trang',
+        author: 'Nhóm Biên Dịch Song Ngữ Hồng Lĩnh',
+        contact: 'SĐT/Zalo: 0967.441.905 | WeChat: honglinh_trans',
+        time: '2 ngày trước',
+        verified: true
+      },
+      {
+        id: 'SL-112',
+        subsystem: 'TRADE',
+        category: 'Tìm đối tác',
+        role: 'DEMAND',
+        title: 'Tìm đối tác Trung Quốc liên doanh xưởng sản xuất bao bì PP & vật liệu phụ trợ tại KCN Gia Lách',
+        titleZh: '寻找中国合作伙伴在嘉莱工业区合资建设PP包装及辅料厂',
+        desc: 'Doanh nghiệp Hà Tĩnh đã có sẵn mặt bằng 8.000m² hạ tầng hoàn thiện tại KCN Gia Lách (Nghi Xuân, gần cầu Bến Thủy), cần tìm đối tác Trung Quốc có công nghệ và đầu ra để hợp tác sản xuất.',
+        location: 'TP. Hà Tĩnh',
+        price: 'Hợp tác góp vốn / Liên doanh',
+        author: 'Công ty CP Đầu Tư Hạ Tầng Lam Hồng',
+        contact: 'SĐT/Zalo: 0904.339.551 | WeChat: lamhong_invest',
+        time: '2 ngày trước',
+        verified: true
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let currentLang = 'vi';
+    let currentSubsystem = 'ALL'; // 'ALL' | 'TRADE' | 'SERVICE'
+    let currentCategory = 'ALL';
+    let currentRole = 'ALL'; // 'ALL' | 'DEMAND' | 'SUPPLY'
+    let activeConnectListing = null;
+    let workflowExpanded = true;
+
+    const I18N = {
+      vi: {
+        top_status: 'Hệ thống kết nối trực tuyến Hà Tĩnh – Trung Quốc',
+        brand_subtitle: 'Nền tảng kết nối giao thương và dịch vụ Việt – Trung',
+        nav_all: 'Tất cả tin đăng',
+        nav_all_short: 'Tất cả',
+        nav_trade: '1. Sàn Giao Thương',
+        nav_service: '2. Kết Nối Dịch Vụ',
+        btn_post: 'Đăng tin / Hồ sơ',
+        hero_badge: 'Hệ sinh thái hợp nhất 2 trong 1 • Hà Tĩnh – Trung Quốc',
+        hero_title: 'Kết Nối Giao Thương & Dịch Vụ Việt – Trung Tại Hà Tĩnh',
+        hero_desc: 'Một nền tảng duy nhất tích hợp Sàn giao dịch hàng hóa B2B và Mạng lưới kết nối phiên dịch, biên dịch, logistics, kho bãi chuyên sâu.',
+        btn_search: 'Tìm kiếm',
+        pillar1_title: 'SÀN GIAO THƯƠNG',
+        pillar1_sub: 'Xúc tiến xuất nhập khẩu, nguồn hàng, đối tác & hạ tầng',
+        pillar2_title: 'KẾT NỐI DỊCH VỤ',
+        pillar2_sub: 'Kết nối 2 chiều: Bên cần thuê & Người cung cấp dịch vụ',
+        view_all: 'Xem tất cả',
+        workflow_title: 'Cơ chế hoạt động của Kết Nối Dịch Vụ trên Ha Tinh Sino-Link',
+        step1_title: 'Doanh nghiệp / Cá nhân đăng nhu cầu',
+        step1_desc: 'Ví dụ: Nhà máy tại KKT Vũng Áng cần thuê phiên dịch tiếng Trung kỹ thuật trong 5 ngày, hoặc đoàn khách cần thuê xe + hướng dẫn viên.',
+        step2_title: 'Nhân sự / Đơn vị đăng hồ sơ nhận việc',
+        step2_desc: 'Ví dụ: Phiên dịch viên HSK 5–6, biên dịch viên chuyên ngành, hướng dẫn viên hoặc chủ xe đăng sẵn năng lực & lịch trống trên cùng hệ thống.',
+        step3_title: 'Sino-Link tiếp nhận, lọc & kết nối hai bên',
+        step3_desc: 'Hệ thống đối chiếu nhu cầu và hồ sơ phù hợp nhất tại Hà Tĩnh, hỗ trợ xác thực thông tin và kết nối trực tiếp hai bên nhanh chóng, minh bạch.'
+      },
+      zh: {
+        top_status: '河静 – 中国跨境商贸与服务实时对接系统',
+        brand_subtitle: '河静中越商贸与服务对接平台',
+        nav_all: '全部信息大厅',
+        nav_all_short: '全部',
+        nav_trade: '1. 商贸交易平台',
+        nav_service: '2. 综合服务对接',
+        btn_post: '发布需求 / 登记简历',
+        hero_badge: '二合一综合生态系统 • 越南河静 – 中国',
+        hero_title: '越南河静中越商贸与综合服务一站式平台',
+        hero_desc: '集B2B进出口商贸交易与中越口笔译、跨境物流、仓库租赁、商务地接于一体的统一对接门户。',
+        btn_search: '搜索',
+        pillar1_title: '商贸交易平台',
+        pillar1_sub: '进出口供求、货源对接、合资合作与厂房仓库租赁',
+        pillar2_title: '综合服务对接',
+        pillar2_sub: '双向匹配：企业用人需求 & 专业服务人员入驻',
+        view_all: '查看全部',
+        workflow_title: 'Ha Tinh Sino-Link 综合服务双向匹配流程',
+        step1_title: '企业 / 个人发布服务需求',
+        step1_desc: '例如：永安经济区工厂急需聘请5天技术中文口译，或考察团需要租车与商务陪同。',
+        step2_title: '服务人员 / 机构登记接单简历',
+        step2_desc: '例如：HSK 5-6级口译员、专业笔译、商务地接或车队在同一个平台发布资质与档期。',
+        step3_title: 'Sino-Link 审核筛选并精准撮合双方',
+        step3_desc: '平台智能匹配河静本地最合适资源，协助核实信息并促成双方高效、透明直接对接。'
+      }
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION & UI RENDERING
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPillarCategoryCards();
+      updatePostCategoryOptions();
+      renderListings();
+      lucide.createIcons();
+    });
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('lang-vi').className = lang === 'vi'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sinoRed text-white transition'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+      document.getElementById('lang-zh').className = lang === 'zh'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sinoRed text-white transition'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+
+      renderPillarCategoryCards();
+      renderListings();
+    }
+
+    // Render the 6 category buttons inside each of the 2 unified pillars
+    function renderPillarCategoryCards() {
+      const tradeGrid = document.getElementById('trade-category-grid');
+      const serviceGrid = document.getElementById('service-category-grid');
+
+      tradeGrid.innerHTML = SUBSYSTEMS.TRADE.categories.map(cat => {
+        const count = listings.filter(l => l.subsystem === 'TRADE' && l.category === cat.vi).length;
+        const isActive = currentSubsystem === 'TRADE' && currentCategory === cat.vi;
+        return `
+          <button onclick="filterByCategory('TRADE', '${cat.vi}')"
+            class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between group ${
+              isActive
+                ? 'bg-sinoNavy text-white border-sinoNavy shadow-sm'
+                : 'bg-slate-50/90 hover:bg-blue-50/70 text-slate-800 border-slate-200/80 hover:border-sinoNavy/40'
+            }">
+            <div class="flex items-center justify-between mb-1.5">
+              <i data-lucide="${cat.icon}" class="w-4 h-4 ${isActive ? 'text-amber-300' : 'text-sinoNavy'}"></i>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200'}">
+                ${count}
+              </span>
+            </div>
+            <div class="font-bold text-xs leading-snug line-clamp-2">
+              ${currentLang === 'zh' ? cat.zh : cat.vi}
+            </div>
+            <div class="text-[10px] mt-0.5 ${isActive ? 'text-slate-300' : 'text-slate-400'}">
+              ${currentLang === 'zh' ? cat.vi : cat.zh}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      serviceGrid.innerHTML = SUBSYSTEMS.SERVICE.categories.map(cat => {
+        const count = listings.filter(l => l.subsystem === 'SERVICE' && l.category === cat.vi).length;
+        const isActive = currentSubsystem === 'SERVICE' && currentCategory === cat.vi;
+        return `
+          <button onclick="filterByCategory('SERVICE', '${cat.vi}')"
+            class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between group ${
+              isActive
+                ? 'bg-sinoRed text-white border-sinoRed shadow-sm'
+                : 'bg-rose-50/35 hover:bg-rose-50 text-slate-800 border-slate-200/80 hover:border-sinoRed/40'
+            }">
+            <div class="flex items-center justify-between mb-1.5">
+              <i data-lucide="${cat.icon}" class="w-4 h-4 ${isActive ? 'text-amber-200' : 'text-sinoRed'}"></i>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200'}">
+                ${count}
+              </span>
+            </div>
+            <div class="font-bold text-xs leading-snug line-clamp-2">
+              ${currentLang === 'zh' ? cat.zh : cat.vi}
+            </div>
+            <div class="text-[10px] mt-0.5 ${isActive ? 'text-rose-100' : 'text-slate-400'}">
+              ${currentLang === 'zh' ? cat.vi : cat.zh}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function selectSubsystem(sub) {
+      currentSubsystem = sub;
+      currentCategory = 'ALL';
+      updateNavTabStyles();
+      renderPillarCategoryCards();
+      renderListings();
+      document.getElementById('feed-heading').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function filterByCategory(sub, catVi) {
+      if (currentSubsystem === sub && currentCategory === catVi) {
+        currentCategory = 'ALL';
+      } else {
+        currentSubsystem = sub;
+        currentCategory = catVi;
+      }
+      updateNavTabStyles();
+      renderPillarCategoryCards();
+      renderListings();
+      document.getElementById('feed-heading').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setRoleFilter(role) {
+      currentRole = role;
+      ['ALL', 'DEMAND', 'SUPPLY'].forEach(r => {
+        const btn = document.getElementById(`role-${r}`);
+        if (r === role) {
+          btn.className = 'role-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-sinoNavy text-white shrink-0';
+        } else {
+          btn.className = 'role-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0';
+        }
+      });
+      renderListings();
+    }
+
+    function resetAllFilters() {
+      currentSubsystem = 'ALL';
+      currentCategory = 'ALL';
+      currentRole = 'ALL';
+      document.getElementById('search-input').value = '';
+      document.getElementById('location-filter').value = 'ALL';
+      updateNavTabStyles();
+      setRoleFilter('ALL');
+      renderPillarCategoryCards();
+      renderListings();
+    }
+
+    function updateNavTabStyles() {
+      ['ALL', 'TRADE', 'SERVICE'].forEach(id => {
+        const deskBtn = document.getElementById(`nav-tab-${id}`);
+        const mobBtn = document.getElementById(`mob-tab-${id}`);
+        if (id === currentSubsystem) {
+          deskBtn.className = 'nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-1.5 bg-white text-sinoNavy shadow-sm';
+          mobBtn.className = 'mob-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sinoNavy text-center';
+        } else {
+          deskBtn.className = 'nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-slate-200 hover:text-white';
+          mobBtn.className = 'mob-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-white/5 text-center';
+        }
+      });
+    }
+
+    function renderCategoryFilterPills() {
+      const container = document.getElementById('active-category-pills');
+      let cats = [];
+      if (currentSubsystem === 'TRADE') {
+        cats = SUBSYSTEMS.TRADE.categories.map(c => ({ ...c, sub: 'TRADE' }));
+      } else if (currentSubsystem === 'SERVICE') {
+        cats = SUBSYSTEMS.SERVICE.categories.map(c => ({ ...c, sub: 'SERVICE' }));
+      } else {
+        cats = [
+          ...SUBSYSTEMS.TRADE.categories.map(c => ({ ...c, sub: 'TRADE' })),
+          ...SUBSYSTEMS.SERVICE.categories.map(c => ({ ...c, sub: 'SERVICE' }))
+        ];
+      }
+
+      const allPill = `
+        <button onclick="filterByCategory('${currentSubsystem}', 'ALL')"
+          class="px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${
+            currentCategory === 'ALL'
+              ? 'bg-slate-800 text-white'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+          Tất cả danh mục (${cats.length})
+        </button>
+      `;
+
+      const pillsHtml = cats.map(c => {
+        const active = currentCategory === c.vi;
+        const activeStyle = c.sub === 'TRADE'
+          ? 'bg-sinoNavy text-white shadow-sm'
+          : 'bg-sinoRed text-white shadow-sm';
+        return `
+          <button onclick="filterByCategory('${c.sub}', '${c.vi}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 border ${
+              active
+                ? activeStyle + ' border-transparent'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+            }">
+            ${currentLang === 'zh' ? c.zh : c.vi}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = allPill + pillsHtml;
+    }
+
+    function renderListings() {
+      renderCategoryFilterPills();
+
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+      const locationQuery = document.getElementById('location-filter').value;
+
+      const filtered = listings.filter(item => {
+        if (currentSubsystem !== 'ALL' && item.subsystem !== currentSubsystem) return false;
+        if (currentCategory !== 'ALL' && item.category !== currentCategory) return false;
+        if (currentRole !== 'ALL' && item.role !== currentRole) return false;
+        if (locationQuery !== 'ALL' && item.location !== locationQuery) return false;
+        if (searchQuery) {
+          const haystack = `${item.title} ${item.titleZh || ''} ${item.desc} ${item.category} ${item.location} ${item.author}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      // Update Heading & Counter
+      const heading = document.getElementById('feed-heading');
+      if (currentCategory !== 'ALL') {
+        heading.textContent = `${currentSubsystem === 'TRADE' ? 'Sàn Giao Thương' : 'Kết Nối Dịch Vụ'} › ${currentCategory}`;
+      } else if (currentSubsystem === 'TRADE') {
+        heading.textContent = currentLang === 'zh' ? '1. 商贸交易平台 (Sàn Giao Thương)' : '1. Phân hệ Sàn Giao Thương';
+      } else if (currentSubsystem === 'SERVICE') {
+        heading.textContent = currentLang === 'zh' ? '2. 综合服务对接 (Kết Nối Dịch Vụ)' : '2. Phân hệ Kết Nối Dịch Vụ';
+      } else {
+        heading.textContent = currentLang === 'zh' ? '全部商贸与服务信息 (Tất cả tin đăng)' : 'Tất cả tin Giao Thương & Dịch Vụ';
+      }
+
+      document.getElementById('listing-count-badge').textContent = `${filtered.length} tin`;
+
+      const hasFilters = currentSubsystem !== 'ALL' || currentCategory !== 'ALL' || currentRole !== 'ALL' || locationQuery !== 'ALL' || searchQuery !== '';
+      document.getElementById('clear-filter-btn').classList.toggle('hidden', !hasFilters);
+
+      const grid = document.getElementById('listings-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const isTrade = item.subsystem === 'TRADE';
+        const subLabel = isTrade
+          ? (currentLang === 'zh' ? '商贸交易' : 'Sàn Giao Thương')
+          : (currentLang === 'zh' ? '服务对接' : 'Kết Nối Dịch Vụ');
+        const subBadge = isTrade
+          ? 'bg-blue-50 text-sinoNavy border-blue-200'
+          : 'bg-rose-50 text-sinoRed border-rose-200';
+
+        const roleLabel = item.role === 'DEMAND'
+          ? (isTrade ? 'Nhu cầu mua / tìm kiếm' : 'Bên cần thuê')
+          : (isTrade ? 'Nguồn cung / Cho thuê' : 'Hồ sơ nhận việc');
+        const roleBadge = item.role === 'DEMAND'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+
+        const actionText = isTrade
+          ? (currentLang === 'zh' ? '立即对接商机' : 'Kết nối giao thương')
+          : (item.role === 'DEMAND'
+              ? (currentLang === 'zh' ? '应聘 / 承接服务' : 'Ứng tuyển / Nhận việc')
+              : (currentLang === 'zh' ? '预约 / 联系服务' : 'Đặt lịch / Kết nối ngay'));
+
+        return `
+          <article class="listing-card bg-white rounded-2xl border border-slate-200/95 p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+            <div>
+              <!-- Top Badges Row -->
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${subBadge}">
+                  ${subLabel}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${roleBadge}">
+                  ${roleLabel}
+                </span>
+              </div>
+
+              <!-- Category Tag -->
+              <div class="text-xs font-bold ${isTrade ? 'text-sinoNavy' : 'text-sinoRed'} mb-1.5 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full ${isTrade ? 'bg-sinoNavy' : 'bg-sinoRed'}"></span>
+                <span>${item.category}</span>
+              </div>
+
+              <!-- Bilingual Title -->
+              <h3 class="font-bold text-base text-slate-900 leading-snug mb-1">
+                ${currentLang === 'zh' && item.titleZh ? item.titleZh : item.title}
+              </h3>
+              ${item.titleZh ? `<p class="text-xs text-slate-400 font-medium mb-2.5 line-clamp-1">${currentLang === 'zh' ? item.title : item.titleZh}</p>` : ''}
+
+              <!-- Description -->
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 mb-3.5">
+                ${item.desc}
+              </p>
+            </div>
+
+            <!-- Metadata & Connect Action -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sinoRed shrink-0"></i>
+                  ${item.location}
+                </span>
+                <span class="text-slate-400">${item.time}</span>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 border border-slate-200/70">
+                <span class="text-[11px] text-slate-500 shrink-0">Ngân sách / Giá:</span>
+                <span class="text-xs font-extrabold text-slate-800 text-right truncate">${item.price}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-slate-700 truncate flex items-center gap-1">
+                    <span>${item.author}</span>
+                    ${item.verified ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-600 shrink-0" title="Đã xác thực thông tin"></i>' : ''}
+                  </div>
+                </div>
+                <button onclick="openConnectModal('${item.id}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white transition shadow-sm cursor-pointer ${
+                    isTrade ? 'bg-sinoNavy hover:bg-sinoNavyLight' : 'bg-sinoRed hover:bg-sinoRedDark'
+                  }">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>${actionText}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. WORKFLOW COLLAPSE TOGGLE
+    // =========================================================================
+    function toggleWorkflow() {
+      workflowExpanded = !workflowExpanded;
+      const body = document.getElementById('workflow-body');
+      const text = document.getElementById('workflow-toggle-text');
+      body.classList.toggle('hidden', !workflowExpanded);
+      text.textContent = workflowExpanded ? 'Thu gọn' : 'Xem quy trình 3 bước';
+    }
+
+    // =========================================================================
+    // 6. POSTING MODAL HANDLERS
+    // =========================================================================
+    function openPostModal(defaultSubsystem = 'TRADE', defaultCategory = null) {
+      const radios = document.querySelectorAll('input[name="subsystem"]');
+      radios.forEach(r => {
+        r.checked = (r.value === defaultSubsystem);
+      });
+      updatePostCategoryOptions(defaultCategory);
+
+      const modal = document.getElementById('post-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePostModal() {
+      const modal = document.getElementById('post-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updatePostCategoryOptions(selectedCat = null) {
+      const selectedSub = document.querySelector('input[name="subsystem"]:checked').value;
+      const catSelect = document.getElementById('post-category');
+      const categories = SUBSYSTEMS[selectedSub].categories;
+
+      catSelect.innerHTML = categories.map(c => `
+        <option value="${c.vi}" ${selectedCat === c.vi ? 'selected' : ''}>
+          ${c.vi} (${c.zh})
+        </option>
+      `).join('');
+    }
+
+    function handlePostSubmit(event) {
+      event.preventDefault();
+      const subsystem = document.querySelector('input[name="subsystem"]:checked').value;
+      const category = document.getElementById('post-category').value;
+      const location = document.getElementById('post-location').value;
+      const title = document.getElementById('post-title').value.trim();
+      const desc = document.getElementById('post-desc').value.trim();
+      const price = document.getElementById('post-price').value.trim() || 'Thỏa thuận trực tiếp';
+      const author = document.getElementById('post-author').value.trim();
+      const contact = document.getElementById('post-contact').value.trim();
+
+      const catObj = SUBSYSTEMS[subsystem].categories.find(c => c.vi === category);
+      const role = catObj ? catObj.role : 'DEMAND';
+
+      const newListing = {
+        id: 'SL-' + Math.floor(200 + Math.random() * 800),
+        subsystem,
+        category,
+        role,
+        title,
+        titleZh: '',
+        desc,
+        location,
+        price,
+        author,
+        contact,
+        time: 'Vừa xong',
+        verified: true
+      };
+
+      listings.unshift(newListing);
+      document.getElementById('post-form').reset();
+      closePostModal();
+
+      // Switch view to show the newly posted item immediately
+      currentSubsystem = subsystem;
+      currentCategory = 'ALL';
+      updateNavTabStyles();
+      renderPillarCategoryCards();
+      renderListings();
+      showToast('Đã đăng tin thành công lên hệ thống Ha Tinh Sino-Link!');
+    }
+
+    // =========================================================================
+    // 7. SINO-LINK CONNECTION / MATCHING MODAL HANDLERS
+    // =========================================================================
+    function openConnectModal(listingId) {
+      const item = listings.find(l => l.id === listingId);
+      if (!item) return;
+      activeConnectListing = item;
+
+      const isTrade = item.subsystem === 'TRADE';
+      document.getElementById('connect-modal-header').className = `${isTrade ? 'bg-sinoNavy' : 'bg-sinoRed'} text-white px-5 py-4 flex items-center justify-between`;
+      document.getElementById('connect-modal-title').textContent = isTrade
+        ? 'Kết Nối Giao Thương Qua Sino-Link'
+        : 'Ghép Nối Dịch Vụ Qua Sino-Link';
+      document.getElementById('connect-modal-sub').textContent = `${item.category} • ${item.location}`;
+
+      document.getElementById('connect-target-box').innerHTML = `
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tin đang kết nối (${item.id})</div>
+        <div class="font-bold text-sm text-slate-900 mb-1">${item.title}</div>
+        <div class="text-xs text-slate-600 flex flex-wrap items-center gap-3">
+          <span><strong>Đơn vị:</strong> ${item.author}</span>
+          <span><strong>Mức giá:</strong> ${item.price}</span>
+        </div>
+      `;
+
+      document.getElementById('connect-form').reset();
+      document.getElementById('connect-form').classList.remove('hidden');
+      document.getElementById('connect-success-box').classList.add('hidden');
+
+      const modal = document.getElementById('connect-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openQuickMatchBrokerModal() {
+      activeConnectListing = {
+        id: 'BROKER-VIP',
+        subsystem: 'SERVICE',
+        category: 'Điều phối & Ghép nối dịch vụ trực tiếp',
+        location: 'Toàn tỉnh Hà Tĩnh',
+        title: 'Yêu cầu đội ngũ Ha Tinh Sino-Link tìm & ghép nối đối tác / phiên dịch phù hợp',
+        author: 'Ban Điều Phối Ha Tinh Sino-Link',
+        price: 'Tư vấn & kết nối nhanh',
+        contact: 'Hotline/Zalo: 0912.888.668 | WeChat: hatinh_sinolink'
+      };
+
+      document.getElementById('connect-modal-header').className = 'bg-sinoNavy text-white px-5 py-4 flex items-center justify-between';
+      document.getElementById('connect-modal-title').textContent = 'Sino-Link Tìm & Ghép Nối Giúp Bạn';
+      document.getElementById('connect-modal-sub').textContent = 'Tiếp nhận thông tin → Lọc hồ sơ phù hợp → Kết nối hai bên';
+
+      document.getElementById('connect-target-box').innerHTML = `
+        <div class="text-xs text-slate-700 leading-relaxed">
+          Hãy để lại thông tin nhu cầu (thuê phiên dịch, biên dịch, dẫn đoàn, thuê xe/chỗ ở hoặc tìm đối tác), bộ phận điều phối <strong>Ha Tinh Sino-Link</strong> sẽ đối chiếu dữ liệu và kết nối bạn với người phù hợp nhất trong vòng 30 phút.
+        </div>
+      `;
+
+      document.getElementById('connect-form').reset();
+      document.getElementById('connect-form').classList.remove('hidden');
+      document.getElementById('connect-success-box').classList.add('hidden');
+
+      const modal = document.getElementById('connect-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeConnectModal() {
+      const modal = document.getElementById('connect-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleConnectSubmit(event) {
+      event.preventDefault();
+      if (!activeConnectListing) return;
+
+      document.getElementById('connect-form').classList.add('hidden');
+      document.getElementById('connect-success-box').classList.remove('hidden');
+      document.getElementById('revealed-contact-text').textContent = activeConnectListing.contact;
+      lucide.createIcons();
+      showToast('Đã gửi yêu cầu kết nối & mở thông tin liên hệ!');
+    }
+
+    function copyContactText() {
+      const text = document.getElementById('revealed-contact-text').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Đã sao chép thông tin liên hệ: ' + text);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
